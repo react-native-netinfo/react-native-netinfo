@@ -1,3 +1,10 @@
+# [12.1.0](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.0.2...v12.1.0) (2026-12-15)
+
+
+### Features
+
+* **ios:** add Swift Package Manager support ([#822](https://github.com/react-native-netinfo/react-native-netinfo/issues/822)) ([346f988](https://github.com/react-native-netinfo/react-native-netinfo/commit/346f98840a0e8aa199dd6eb6fc65b417c135c48a))
+
 ## [12.0.2](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.0.1...v12.0.2) (2026-12-15)
 
 
