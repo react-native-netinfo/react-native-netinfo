@@ -1,3 +1,10 @@
+## [12.0.2](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.0.1...v12.0.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **android:** preserve zero-ending Wi-Fi addresses ([#815](https://github.com/react-native-netinfo/react-native-netinfo/issues/815)) ([c8f7c41](https://github.com/react-native-netinfo/react-native-netinfo/commit/c8f7c4104d5d82dfc567f81c3023643b713901eb))
+
 ## [12.0.1](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.0.0...v12.0.1) (2026-02-14)
 
 
