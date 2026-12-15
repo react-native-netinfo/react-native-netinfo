@@ -1,8 +1,7 @@
 // swift-tools-version: 6.0
 // Built through React Native's SwiftPM autolinker, which links this package at
-// <app>/ios/build/generated/autolinking/libs/react-native-netinfo. The relative
-// package paths resolve from there to the app's React Native xcframeworks and
-// codegen output.
+// <app>/ios/build/generated/autolinking/libs/react-native-netinfo. The app's
+// generated code package selects the local or remote React Native package.
 // This file has no scaffolder marker, so `react-native spm scaffold` leaves it alone.
 
 import Foundation
@@ -30,13 +29,12 @@ let package = Package(
         .library(name: "react-native-netinfo", targets: ["react-native-netinfo"]),
     ],
     dependencies: [
-        .package(name: "ReactNative", path: "../../../../xcframeworks"),
         .package(name: "React-GeneratedCode", path: "../../../ios"),
     ],
     targets: [
         .target(
             name: "react-native-netinfo",
-            dependencies: [.product(name: "ReactHeaders", package: "ReactNative"), .product(name: "ReactNativeHeaders", package: "ReactNative"), .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"), .product(name: "ReactAppHeaders", package: "React-GeneratedCode")],
+            dependencies: [.product(name: "ReactCodegen", package: "React-GeneratedCode")],
             path: ".",
             exclude: ["ios/RNCNetInfo.xcodeproj"] + unusedRootEntries,
             sources: ["ios"],
