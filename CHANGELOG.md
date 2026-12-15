@@ -1,3 +1,10 @@
+## [12.1.2](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.1...v12.1.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* avoid clearing expired reachability timeout ([#809](https://github.com/react-native-netinfo/react-native-netinfo/issues/809)) ([f8c7b4e](https://github.com/react-native-netinfo/react-native-netinfo/commit/f8c7b4e806fc5d9f08ec8a681bb8ae3a723fc47a))
+
 ## [12.1.1](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.0...v12.1.1) (2026-12-15)
 
 
