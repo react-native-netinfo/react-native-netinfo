@@ -1,3 +1,10 @@
+## [12.1.1](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.0...v12.1.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **android:** make Wi-Fi optional; apps that need it must declare android.hardware.wifi as required ([1406159](https://github.com/react-native-netinfo/react-native-netinfo/commit/1406159c884c876176e0bcb707b12fc70521d22c))
+
 # [12.1.0](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.0.2...v12.1.0) (2026-12-15)
 
 
