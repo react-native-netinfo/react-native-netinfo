@@ -61,8 +61,7 @@ export default class InternetReachability {
         this._setIsInternetReachable(null);
       }
       // Start a network request to check for internet
-      this._currentInternetReachabilityCheckHandler =
-        this._checkInternetReachability();
+      this._checkInternetReachability();
     } else {
       // If we don't expect a connection or don't run reachability check, just change the state to "false"
       this._setIsInternetReachable(false);
@@ -71,6 +70,9 @@ export default class InternetReachability {
 
   private _checkInternetReachability = (): InternetReachabilityCheckHandler => {
     const controller = new AbortController();
+    // Only the latest check may publish its result and schedule the next one
+    const isCurrent = (): boolean =>
+      this._currentInternetReachabilityCheckHandler === handler;
 
     const responsePromise = fetch(this._configuration.reachabilityUrl, {
       headers: this._configuration.reachabilityHeaders,
@@ -114,7 +116,13 @@ export default class InternetReachability {
         return this._configuration.reachabilityTest(response);
       })
       .then((result): void => {
+        if (!isCurrent()) {
+          return;
+        }
         this._setIsInternetReachable(result);
+        if (!isCurrent()) {
+          return;
+        }
         const nextTimeoutInterval = this._isInternetReachable
           ? this._configuration.reachabilityLongTimeout
           : this._configuration.reachabilityShortTimeout;
@@ -130,8 +138,14 @@ export default class InternetReachability {
           if ('timedout' === error) {
             controller.abort();
           }
+          if (!isCurrent()) {
+            return;
+          }
 
           this._setIsInternetReachable(false);
+          if (!isCurrent()) {
+            return;
+          }
           this._currentTimeoutHandle = setTimeout(
             this._checkInternetReachability,
             this._configuration.reachabilityShortTimeout,
@@ -149,10 +163,9 @@ export default class InternetReachability {
         },
       );
 
-    return {
-      promise,
-      cancel,
-    };
+    const handler = {promise, cancel};
+    this._currentInternetReachabilityCheckHandler = handler;
+    return handler;
   };
 
   public update = (state: PrivateTypes.NetInfoNativeModuleState): void => {
