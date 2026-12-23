@@ -1,3 +1,10 @@
+## [12.1.3](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.2...v12.1.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **android:** support Gradle configuration cache ([#810](https://github.com/react-native-netinfo/react-native-netinfo/issues/810)) ([2385af5](https://github.com/react-native-netinfo/react-native-netinfo/commit/2385af5255edbc144c05665bf66803ec4aae68c7))
+
 ## [12.1.2](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.1...v12.1.2) (2026-12-15)
 
 
