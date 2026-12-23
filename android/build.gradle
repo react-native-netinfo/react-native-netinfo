@@ -38,12 +38,19 @@ def resolveReactNativeDirectory() {
   }
 
   // Fallback to node resolver for custom directory structures like monorepos.
-  def reactNativePackage = file(
-          providers.exec {
-              workingDir(rootDir)
-              commandLine("node", "--print", "require.resolve('react-native/package.json')")
-          }.standardOutput.asText.get().trim()
-  )
+  def resolveCommand = ["node", "--print", "require.resolve('react-native/package.json')"]
+  def reactNativePackagePath
+  if (GradleVersion.current().baseVersion >= GradleVersion.version("7.5")) {
+    reactNativePackagePath = providers.exec {
+      workingDir(rootDir)
+      commandLine(resolveCommand)
+    }.standardOutput.asText.get().trim()
+  } else {
+    // providers.exec requires Gradle 7.5+
+    reactNativePackagePath = resolveCommand.execute(null, rootDir).text.trim()
+  }
+
+  def reactNativePackage = file(reactNativePackagePath)
   if (reactNativePackage.exists()) {
     return reactNativePackage.parentFile
   }
