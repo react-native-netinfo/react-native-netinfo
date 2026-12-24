@@ -1,3 +1,10 @@
+## [12.1.4](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.3...v12.1.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* respect custom reachability when converting native state ([#818](https://github.com/react-native-netinfo/react-native-netinfo/issues/818)) ([12fc2fc](https://github.com/react-native-netinfo/react-native-netinfo/commit/12fc2fca19a9831a59bff32332da5b63b5ab08db))
+
 ## [12.1.3](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.2...v12.1.3) (2026-12-23)
 
 
