@@ -374,6 +374,8 @@ NetInfo.fetch("wifi").then(state => {
 
 Updates NetInfo's internal state, then returns a `Promise` that resolves to a [`NetInfoState`](#netinfostate) object. This is similar to `fetch()`, but really only useful on platforms that do not supply internet reachability natively. For example, you can use it to immediately re-run an internet reachability test if a network request fails unexpectedly.
 
+When NetInfo uses a JavaScript reachability check, `refresh()` starts the check but does not wait for it to finish. The returned `isInternetReachable` may be `null` or reflect the previous check. Subscribe with [`addEventListener()`](#addeventlistener) to receive reachability updates as the check completes.
+
 **Example:**
 ```javascript
 NetInfo.refresh().then(state => {
