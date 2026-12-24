@@ -1,3 +1,10 @@
+## [12.1.5](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.4...v12.1.5) (2026-12-24)
+
+
+### Bug Fixes
+
+* **web:** observe online events alongside connection changes ([#817](https://github.com/react-native-netinfo/react-native-netinfo/issues/817)) ([b994d6a](https://github.com/react-native-netinfo/react-native-netinfo/commit/b994d6acc87ddcb268f7646b25b2546c7e885a8e))
+
 ## [12.1.4](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.3...v12.1.4) (2026-12-24)
 
 
