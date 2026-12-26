@@ -166,6 +166,22 @@ export default class InternetReachability {
     }
   };
 
+  /**
+   * The reachability to report for a state which is not the current one, such as
+   * the state of a single interface. This leaves the current state as it is.
+   */
+  public reachabilityFor = (
+    state: PrivateTypes.NetInfoNativeModuleState,
+  ): boolean | null => {
+    if (
+      typeof state.isInternetReachable === 'boolean' &&
+      this._configuration.useNativeReachability
+    ) {
+      return state.isInternetReachable;
+    }
+    return state.isConnected ? this._isInternetReachable ?? null : false;
+  };
+
   public currentState = (): boolean | null | undefined => {
     return this._isInternetReachable;
   };
