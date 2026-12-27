@@ -115,9 +115,10 @@ export function addEventListener(
     _state = createState();
   }
 
-  _state.add(listener);
+  const state = _state;
+  state.add(listener);
   return (): void => {
-    _state && _state.remove(listener);
+    state.remove(listener);
   };
 }
 
