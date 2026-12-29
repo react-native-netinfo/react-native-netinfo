@@ -98,7 +98,6 @@ describe('InternetReachability polling', () => {
     const reachability = new InternetReachability(
       {
         ...defaultConfiguration,
-        useNativeReachability: false,
         reachabilityShortTimeout: SHORT_TIMEOUT,
         reachabilityLongTimeout: LONG_TIMEOUT,
         reachabilityRequestTimeout: REQUEST_TIMEOUT,
@@ -241,6 +240,74 @@ describe('InternetReachability polling', () => {
     await advance(LONG_TIMEOUT + SHORT_TIMEOUT);
 
     expect(listener).toHaveBeenCalledWith(true);
+    expect(requests).toHaveLength(1);
+  });
+
+  it('cancels the first check when a listener tears down on the initial unknown state', async () => {
+    const {reachability, listener} = createReachability();
+    listener.mockImplementation((isReachable: boolean | null) => {
+      if (isReachable === null) {
+        reachability.tearDown();
+      }
+    });
+
+    reachability.update(CONNECTED);
+    await advance(REQUEST_TIMEOUT + SHORT_TIMEOUT);
+
+    expect(listener.mock.calls).toEqual([[null]]);
+    expect(requests).toHaveLength(1);
+    expect(requests[0].signal.aborted).toBe(true);
+  });
+
+  it('cancels a timer-started request when native reachability takes over', async () => {
+    const {reachability, listener} = createReachability();
+    reachability.update(CONNECTED);
+    requests[0].respond(204);
+    await advance(LONG_TIMEOUT);
+    expect(requests).toHaveLength(2);
+
+    reachability.update({...CONNECTED, isInternetReachable: false});
+    await advance(REQUEST_TIMEOUT + SHORT_TIMEOUT);
+
+    expect(listener.mock.calls).toEqual([[null], [true], [false]]);
+    expect(requests).toHaveLength(2);
+    expect(requests[1].signal.aborted).toBe(true);
+  });
+
+  it('ignores a pending custom test result when native reachability takes over', async () => {
+    let resolveTest: (result: boolean) => void = () => undefined;
+    const reachabilityTest = jest.fn(
+      (): Promise<boolean> =>
+        new Promise<boolean>((resolve) => {
+          resolveTest = resolve;
+        }),
+    );
+    const {reachability, listener} = createReachability(reachabilityTest);
+    reachability.update(CONNECTED);
+    requests[0].respond(204);
+    await advance(0);
+    expect(reachabilityTest).toHaveBeenCalledTimes(1);
+
+    reachability.update({...CONNECTED, isInternetReachable: false});
+    resolveTest(true);
+    await advance(LONG_TIMEOUT);
+
+    expect(listener.mock.calls).toEqual([[null], [false]]);
+    expect(requests).toHaveLength(1);
+  });
+
+  it('clears the scheduled poll when native reachability takes over', async () => {
+    const {reachability, listener} = createReachability();
+    reachability.update(CONNECTED);
+    requests[0].respond(204);
+    await advance(0);
+    expect(listener).toHaveBeenLastCalledWith(true);
+
+    // Native reachability can take over without changing the reported value.
+    reachability.update({...CONNECTED, isInternetReachable: true});
+    await advance(LONG_TIMEOUT);
+
+    expect(listener.mock.calls).toEqual([[null], [true]]);
     expect(requests).toHaveLength(1);
   });
 });
