@@ -222,6 +222,44 @@ describe('@react-native-community/netinfo listener', () => {
       expect(listener).not.toBeCalled();
     });
 
+    it('should not remove a new subscription when unsubscribing from a previous configuration', async () => {
+      NetInfo.configure({});
+      await NetInfo.fetch();
+      const listener = jest.fn();
+      const unsubscribeBeforeConfigure = NetInfo.addEventListener(listener);
+
+      NetInfo.configure({});
+      await NetInfo.fetch();
+      const unsubscribe = NetInfo.addEventListener(listener);
+      listener.mockClear();
+
+      unsubscribeBeforeConfigure();
+
+      const expectedConnectionInfo = {
+        type: 'wifi',
+        isConnected: true,
+        isInternetReachable: true,
+        details: {
+          isConnectionExpensive: false,
+        },
+      };
+
+      NativeInterface.eventEmitter.emit(
+        DEVICE_CONNECTIVITY_EVENT,
+        expectedConnectionInfo,
+      );
+
+      expect(listener).toBeCalledWith(expectedConnectionInfo);
+
+      unsubscribe();
+      listener.mockClear();
+      NativeInterface.eventEmitter.emit(
+        DEVICE_CONNECTIVITY_EVENT,
+        expectedConnectionInfo,
+      );
+      expect(listener).not.toBeCalled();
+    });
+
     it('should call the remaining listeners when one has been removed', () => {
       const listener1 = jest.fn();
       const listener2 = jest.fn();
