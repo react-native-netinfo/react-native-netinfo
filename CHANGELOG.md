@@ -1,3 +1,10 @@
+## [12.1.6](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.5...v12.1.6) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep a single reachability polling loop ([#829](https://github.com/react-native-netinfo/react-native-netinfo/issues/829)) ([364f5e3](https://github.com/react-native-netinfo/react-native-netinfo/commit/364f5e38e4366742408c0c18c2729af809cd0e64))
+
 ## [12.1.5](https://github.com/react-native-netinfo/react-native-netinfo/compare/v12.1.4...v12.1.5) (2026-12-24)
 
 
