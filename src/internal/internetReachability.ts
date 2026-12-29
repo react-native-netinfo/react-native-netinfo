@@ -43,26 +43,15 @@ export default class InternetReachability {
   };
 
   private _setExpectsConnection = (expectsConnection: boolean | null): void => {
-    // Cancel any pending check
-    if (this._currentInternetReachabilityCheckHandler !== null) {
-      this._currentInternetReachabilityCheckHandler.cancel();
-      this._currentInternetReachabilityCheckHandler = null;
-    }
-    // Cancel any pending timeout
-    if (this._currentTimeoutHandle !== null) {
-      clearTimeout(this._currentTimeoutHandle);
-      this._currentTimeoutHandle = null;
-    }
+    this.tearDown();
 
     if (expectsConnection && this._configuration.reachabilityShouldRun()) {
-      // If we expect a connection, start the process for finding if we have one
+      // Register the check before notifying a listener that may tear it down.
+      this._checkInternetReachability();
       // Set the state to "null" if it was previously false
       if (!this._isInternetReachable) {
         this._setIsInternetReachable(null);
       }
-      // Start a network request to check for internet
-      this._currentInternetReachabilityCheckHandler =
-        this._checkInternetReachability();
     } else {
       // If we don't expect a connection or don't run reachability check, just change the state to "false"
       this._setIsInternetReachable(false);
@@ -71,6 +60,9 @@ export default class InternetReachability {
 
   private _checkInternetReachability = (): InternetReachabilityCheckHandler => {
     const controller = new AbortController();
+    // Only the latest check may publish its result and schedule the next one
+    const isCurrent = (): boolean =>
+      this._currentInternetReachabilityCheckHandler === handler;
 
     const responsePromise = fetch(this._configuration.reachabilityUrl, {
       headers: this._configuration.reachabilityHeaders,
@@ -114,7 +106,13 @@ export default class InternetReachability {
         return this._configuration.reachabilityTest(response);
       })
       .then((result): void => {
+        if (!isCurrent()) {
+          return;
+        }
         this._setIsInternetReachable(result);
+        if (!isCurrent()) {
+          return;
+        }
         const nextTimeoutInterval = this._isInternetReachable
           ? this._configuration.reachabilityLongTimeout
           : this._configuration.reachabilityShortTimeout;
@@ -130,8 +128,14 @@ export default class InternetReachability {
           if ('timedout' === error) {
             controller.abort();
           }
+          if (!isCurrent()) {
+            return;
+          }
 
           this._setIsInternetReachable(false);
+          if (!isCurrent()) {
+            return;
+          }
           this._currentTimeoutHandle = setTimeout(
             this._checkInternetReachability,
             this._configuration.reachabilityShortTimeout,
@@ -149,10 +153,9 @@ export default class InternetReachability {
         },
       );
 
-    return {
-      promise,
-      cancel,
-    };
+    const handler = {promise, cancel};
+    this._currentInternetReachabilityCheckHandler = handler;
+    return handler;
   };
 
   public update = (state: PrivateTypes.NetInfoNativeModuleState): void => {
@@ -160,6 +163,7 @@ export default class InternetReachability {
       typeof state.isInternetReachable === 'boolean' &&
       this._configuration.useNativeReachability
     ) {
+      this.tearDown();
       this._setIsInternetReachable(state.isInternetReachable);
     } else {
       this._setExpectsConnection(state.isConnected);
