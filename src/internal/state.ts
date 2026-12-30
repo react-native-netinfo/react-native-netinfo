@@ -93,6 +93,10 @@ export default class State {
     } as Types.NetInfoState;
   };
 
+  public reportConnected(): void {
+    this._internetReachability.reportConnected();
+  }
+
   public latest = (
     requestedInterface?: string,
   ): Promise<Types.NetInfoState> => {
