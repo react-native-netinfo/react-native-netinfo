@@ -70,14 +70,21 @@ export default class State {
   ): Promise<Types.NetInfoState> => {
     const state = await NativeInterface.getCurrentState(requestedInterface);
 
+    if (requestedInterface) {
+      // This describes one interface, not the device's current connection, so it
+      // must not change the reachability that the listeners are told about
+      return {
+        ...state,
+        isInternetReachable: this._internetReachability.reachabilityFor(state),
+      } as Types.NetInfoState;
+    }
+
     // Update the internet reachability module
     this._internetReachability.update(state);
     // Convert and store the new state
     const convertedState = this._convertState(state);
-    if (!requestedInterface) {
-      this._latestState = convertedState;
-      this._subscriptions.forEach((handler): void => handler(convertedState));
-    }
+    this._latestState = convertedState;
+    this._subscriptions.forEach((handler): void => handler(convertedState));
 
     return convertedState;
   };
