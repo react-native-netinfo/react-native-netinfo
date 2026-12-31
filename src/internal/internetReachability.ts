@@ -170,6 +170,24 @@ export default class InternetReachability {
     }
   };
 
+  /**
+   * The value that `update` would set first for this state, without running a check.
+   */
+  public initialStateFor = (
+    state: PrivateTypes.NetInfoNativeModuleState,
+  ): boolean | null => {
+    if (
+      typeof state.isInternetReachable === 'boolean' &&
+      this._configuration.useNativeReachability
+    ) {
+      return state.isInternetReachable;
+    }
+    if (state.isConnected && this._configuration.reachabilityShouldRun()) {
+      return this._isInternetReachable || null;
+    }
+    return false;
+  };
+
   public currentState = (): boolean | null | undefined => {
     return this._isInternetReachable;
   };

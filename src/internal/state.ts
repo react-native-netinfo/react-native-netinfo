@@ -18,6 +18,7 @@ export default class State {
   private _subscriptions = new Set<Types.NetInfoChangeHandler>();
   private _latestState: Types.NetInfoState | null = null;
   private _internetReachability: InternetReachability;
+  private _isTornDown = false;
 
   constructor(configuration: Types.NetInfoConfiguration) {
     // Add the listener to the internet connectivity events
@@ -39,6 +40,11 @@ export default class State {
   private _handleNativeStateUpdate = (
     state: PrivateTypes.NetInfoNativeModuleState,
   ): void => {
+    // An event that was already queued can still arrive after the tear down
+    if (this._isTornDown) {
+      return;
+    }
+
     // Update the internet reachability module
     this._internetReachability.update(state);
 
@@ -69,6 +75,14 @@ export default class State {
     requestedInterface?: string,
   ): Promise<Types.NetInfoState> => {
     const state = await NativeInterface.getCurrentState(requestedInterface);
+
+    // Settle a request that outlived this instance without starting a new check
+    if (this._isTornDown) {
+      return {
+        ...state,
+        isInternetReachable: this._internetReachability.initialStateFor(state),
+      } as Types.NetInfoState;
+    }
 
     // Update the internet reachability module
     this._internetReachability.update(state);
@@ -113,7 +127,12 @@ export default class State {
     if (this._latestState) {
       handler(this._latestState);
     } else {
-      this.latest().then(handler);
+      this.latest().then((state): void => {
+        // The handler may have been removed while the state was loading
+        if (this._subscriptions.has(handler)) {
+          handler(state);
+        }
+      });
     }
   };
 
@@ -122,6 +141,8 @@ export default class State {
   };
 
   public tearDown = (): void => {
+    this._isTornDown = true;
+
     if (this._internetReachability) {
       this._internetReachability.tearDown();
     }
